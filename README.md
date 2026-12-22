@@ -120,7 +120,8 @@ I retrained the random forest on the same split with the same settings using onl
 
 ## 10 · Results
 
-> [!NOTE]
+> These findings help me conclude that marriage is strongly tied to higher earning odds for men even with equal work hours, education, and occupation.
+
 1. All models beat the majority-class baseline (0.000 F1 / 0.543 accuracy). The **Random Forest** achieved the strongest overall performance (**0.776 F1 / 79.3% accuracy**), followed by **Per-Sex Logistic Regression** (0.764 F1), **Decision Tree** (0.760 F1), and **Logistic Regression** (0.759 F1).
 2. Controlling for age, weekly hours, education, and occupation, married men have about 1.51 times the odds of earning over $50k compared to divorced men, while married women have virtually the same odds as divorced women.
 3. Although the Random Forest model has strong overall F1 scores, the Random Forest model has higher false negative rates for women(**22.7%** overall). This means that it missed high-earning women more often than high-earning men(**20.6% FNR** for men).  At the intersection of sex and marital status, divorced women have a 24.7% False Negative Rate compared to 14.2% for married men.
@@ -145,4 +146,4 @@ I retrained the random forest on the same split with the same settings using onl
 
 ### Recognition
 
-**Esha Himagirish** received a [Certificate of Achievement](assets/certificate.pdf) on December 11, 2026, for completing the Kode With Klossy Machine Learning × Finance Challenge.
+I received a [Certificate of Achievement](assets/certificate.pdf) on December 11, 2026, for completing the Kode With Klossy x Goldman Sachs x Bloomberg Machine Learning × Finance Challenge.
