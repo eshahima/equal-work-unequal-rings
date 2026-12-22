@@ -6,9 +6,9 @@
 
 ## 01 · Research question
 
-Two people work the same hours and have similar education and occupations. How much does knowing their marital status tell us about their income? And does the answer differ for women and men?
+How does the association between marital status and earning over $50,000 differ between women and men, after accounting for education, occupation, age, and hours worked?
 
-I explored those questions using California survey data. I used **personal income above $50,000** as a common threshold so I could compare groups and count how often a model placed someone on the wrong side of that line.
+I explored those questions using Folktables ACS Income Dataset (California 2021 1-Year Person Survey). I used **personal income above $50,000** as a common threshold so I could compare groups and count how often a model placed someone on the wrong side of that line.
 
 Those errors matter for financial tools that estimate income. An overall accuracy score can hide who gets underestimated. I wanted to see whether removing sex and marital status from the model would change those errors.
 
@@ -20,7 +20,7 @@ I used California person records from the [2021 American Community Survey](https
 |:---:|:---:|:---:|
 | 386,061 records | **191,431 records** | `PINCP > 50000` |
 
-`PINCP` measures total personal income, including sources beyond wages. A person reporting exactly $50,000 belongs to the lower group.
+`PINCP` measures total personal income, including sources beyond wages. 
 
 ## 03 · Data cleaning
 
@@ -111,22 +111,29 @@ I retrained the random forest on the same split with the same settings using onl
 
 ## 09 · Limitations
 
-The analysis covers one state, one year, and one train/test split. The estimates are unweighted, and the confidence interval does not account for the full survey design. Broad occupation and education groups can hide differences between jobs. The data describe income, so these findings cannot establish how lenders make decisions.
+
+1. The ACS dataset is an observational study, so it cannot show whether marriage causes higher income.
+2. Finally, data is limited to California in 2021 and can not be generalized to other states or years.
+3. Education (SCHL) and occupation (OCCP) were collapsed into broad categories, which masks within-group variation.
 
 <a name="key-results"></a>
 
 ## 10 · Results
 
 > [!NOTE]
-> **Accuracy barely changed, but who got missed changed substantially.** Removing sex and marital status more than tripled the false negative gap and reversed its direction. Meanwhile, the false positive gap narrowed.
+1. All models beat the majority-class baseline (0.000 F1 / 0.543 accuracy). The **Random Forest** achieved the strongest overall performance (**0.776 F1 / 79.3% accuracy**), followed by **Per-Sex Logistic Regression** (0.764 F1), **Decision Tree** (0.760 F1), and **Logistic Regression** (0.759 F1).
+2. Controlling for age, weekly hours, education, and occupation, married men have about 1.51 times the odds of earning over $50k compared to divorced men, while married women have virtually the same odds as divorced women.
+3. Although the Random Forest model has strong overall F1 scores, the Random Forest model has higher false negative rates for women(**22.7%** overall). This means that it missed high-earning women more often than high-earning men(**20.6% FNR** for men).  At the intersection of sex and marital status, divorced women have a 24.7% False Negative Rate compared to 14.2% for married men.
+4. Dropping sex and marital status caused only a minor drop in overall accuracy/F1, but it did **not** make the model fair—instead, it shifted error rates in opposite directions between men and women.
 
-The original marital status pattern also persisted after adjustment. Married and divorced women had similar estimated odds of crossing $50,000, while married men had higher estimated odds than divorced men.
 
 ## 11 · Conclusion and recommendations
 
-For teams building income estimation tools, I recommend measuring both kinds of error across groups whenever the inputs change. A single average can hide a widening gap, and an audit by sex alone can miss differences within marital status groups.
+1. Simply dropping sensitive attributes like sex and marital status does not guarantee fair outcomes. As the ablation experiment shows, removing them can worsen certain error disparities while shifting others, especially when remaining features can act as indirect representations.
 
-I would next remove each feature separately and repeat the comparison across years and train/test splits to see which patterns persist.
+2. Lenders, developers, and regulators should evaluate false negative rates, false positive rates, and calibration across sex and intersectional subgroups—not just overall accuracy or F1.
+
+3. Consumers and applicants can protect themselves from algorithmic underestimation by providing direct proof of income (pay stubs, W-2s, tax returns) whenever available.
 
 ---
 
