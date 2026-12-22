@@ -110,11 +110,11 @@ I retrained the random forest on the same split with the same settings using onl
 *Gaps are absolute differences between women's and men's error rates in percentage points (pp).* [Explore the comparison in Colab ↗](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb#scrollTo=XusTkXw_FTE1)
 
 ## 09 · Limitations
-
-
-1. The ACS dataset is an observational study, so it cannot show whether marriage causes higher income.
-2. Finally, data is limited to California in 2021 and can not be generalized to other states or years.
+1. ACS dataset is an observational study, so it cannot show whether marriage causes higher income.
+2. Data is limited to California in 2021 and cannot be generalized to other states or years.
 3. Education (SCHL) and occupation (OCCP) were collapsed into broad categories, which masks within-group variation.
+4. The analysis is restricted to individuals older than 16 who reported annual personal income above $100 and usual weekly working hours between 1 and 80. This excludes individuals without reported working hours and may introduce selection bias, particularly when examining differences in workforce participation by sex and marital status.
+5. ACS survey weights (PWGTP) were not applied. Consequently, the reported percentages describe the filtered sample and may not represent California's broader population. Future work could incorporate survey weights and replicate weights to improve population-level estimates and uncertainty quantification.
 
 <a name="key-results"></a>
 
@@ -124,7 +124,7 @@ I retrained the random forest on the same split with the same settings using onl
 
 1. All models beat the majority-class baseline (0.000 F1 / 0.543 accuracy). The **Random Forest** achieved the strongest overall performance (**0.776 F1 / 79.3% accuracy**), followed by **Per-Sex Logistic Regression** (0.764 F1), **Decision Tree** (0.760 F1), and **Logistic Regression** (0.759 F1).
 2. Controlling for age, weekly hours, education, and occupation, married men have about 1.51 times the odds of earning over $50k compared to divorced men, while married women have virtually the same odds as divorced women.
-3. Although the Random Forest model has strong overall F1 scores, the Random Forest model has higher false negative rates for women(**22.7%** overall). This means that it missed high-earning women more often than high-earning men(**20.6% FNR** for men).  At the intersection of sex and marital status, divorced women have a 24.7% False Negative Rate compared to 14.2% for married men.
+3. Although the Random Forest model has strong overall F1 scores, the Random Forest model has higher false negative rates for women(**22.7%** overall). This means that it missed high-earning women more often than high-earning men(**20.6% FNR** for men).  
 4. Dropping sex and marital status caused only a minor drop in overall accuracy/F1, but it did **not** make the model fair—instead, it shifted error rates in opposite directions between men and women.
 
 
@@ -132,10 +132,7 @@ I retrained the random forest on the same split with the same settings using onl
 
 1. Simply dropping sensitive attributes like sex and marital status does not guarantee fair outcomes. As the ablation experiment shows, removing them can worsen certain error disparities while shifting others, especially when remaining features can act as indirect representations.
 
-2. Lenders, developers, and regulators should evaluate false negative rates, false positive rates, and calibration across sex and intersectional subgroups—not just overall accuracy or F1.
-
-3. Consumers and applicants can protect themselves from algorithmic underestimation by providing direct proof of income (pay stubs, W-2s, tax returns) whenever available.
-
+2. Lenders, developers, and regulators should evaluate false negative rates, and false positive rates across sex and intersectional subgroups—not just overall accuracy or F1.
 ---
 
 ### Run the analysis
