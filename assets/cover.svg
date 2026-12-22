@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+<title id="title">Equal Work, Unequal Rings?</title>
+<desc id="desc">Esha Himagirish's study of income and marital status. Interlocking mint and gold rings on a deep green background.</desc>
+<defs>
+<pattern id="grid" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#9fe7cf" opacity=".28"/></pattern>
+<linearGradient id="bg"><stop stop-color="#082f2b"/><stop offset="1" stop-color="#075549"/></linearGradient>
+</defs>
+<rect width="1200" height="330" rx="18" fill="url(#bg)"/>
+<rect x="741" width="440" height="330" fill="url(#grid)"/>
+<g font-family="Arial, sans-serif" font-size="17" font-weight="bold" letter-spacing="3" fill="#a7ebce">
+<text x="55" y="54">MACHINE LEARNING  /  FINANCE</text>
+</g>
+<g font-family="Georgia, 'Times New Roman', serif" font-size="83" fill="#fff9eb">
+<text x="51" y="144">Equal Work,</text>
+<text x="50" y="229" font-style="italic" fill="#ffe09a">Unequal Rings?</text>
+</g>
+<path d="M55 263H685" stroke="#6a9f90"/>
+<text x="55" y="300" font-family="Arial, sans-serif" font-size="21" fill="#fff9eb">Esha Himagirish  ·  California, 2021  ·  191,431 survey records</text>
+<g fill="none" stroke-width="14">
+<circle cx="896" cy="165" r="109" stroke="#8de6c1"/>
+<circle cx="1038" cy="165" r="109" stroke="#ffda8c"/>
+<path d="M896 56a109 109 0 0 1 109 109" stroke="#8de6c1"/>
+</g>
+<g fill="none" stroke="#fff9eb" stroke-width="1.4" opacity=".8">
+<circle cx="896" cy="165" r="95"/><circle cx="1038" cy="165" r="95"/>
+</g>
+<path fill="#fff9eb" d="M1129 27 Q1131 53 1155 55 Q1131 57 1129 83 Q1127 57 1103 55 Q1127 53 1129 27M793 250 Q795 267 810 269 Q795 271 793 288 Q791 271 776 269 Q791 267 793 250"/>
+</svg>

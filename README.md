@@ -1,72 +1,77 @@
-<div align="center">
+# ![Equal Work, Unequal Rings? | Esha Himagirish](assets/cover.svg)
 
-# Equal Work, Unequal Rings?
+<p align="center">
+  <a href="https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb"><strong>Run in Colab ↗</strong></a>　 · 　<a href="https://github.com/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb">Read the notebook</a>　 · 　<a href="#key-results">Key results</a>　 · 　<a href="assets/certificate.pdf">Certificate</a>
+</p>
 
-**Marital status, personal income, and the errors hidden by overall accuracy**
+## 01 · Research question
 
-<a href="https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb"><img src="https://colab.research.google.com/assets/colab-badge.svg" alt="Open in Colab"></a>
-<img src="https://img.shields.io/badge/ACS-California%202021-0F766E?style=flat-square" alt="ACS California 2021">
-<img src="https://img.shields.io/badge/Python-scikit--learn-6353B4?style=flat-square" alt="Python and scikit-learn">
+Two people work the same hours and have similar education and occupations. How much does knowing their marital status tell us about their income? And does the answer differ for women and men?
 
-[View notebook](https://github.com/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb) · [Income patterns](#income-patterns) · [Model scores](#model-scores) · [Reproduce the analysis](#reproduce-the-analysis)
+I explored those questions using California survey data. I used **personal income above $50,000** as a common threshold so I could compare groups and count how often a model placed someone on the wrong side of that line.
 
-</div>
+Those errors matter for financial tools that estimate income. An overall accuracy score can hide who gets underestimated. I wanted to see whether removing sex and marital status from the model would change those errors.
 
-<table align="center">
-<tr>
-<td align="center"><strong>191,431</strong><br>Survey records</td>
-<td align="center"><strong>79.28%</strong><br>Best test accuracy</td>
-<td align="center"><strong>2.1 → 6.7 pp</strong><br>Gap in missed cases</td>
-</tr>
-</table>
+## 02 · Dataset
 
-## Who gets missed?
+I used California person records from the [2021 American Community Survey](https://www.census.gov/programs-surveys/acs/microdata/access.2021.html), loaded through [Folktables](https://github.com/socialfoundations/folktables).
 
-I trained a random forest to predict whether a person's annual income exceeded **$50,000**. Then I retrained it without sex and marital status. Accuracy stayed close to 79%, but the model changed who it missed.
+| Starting sample | After filtering | Prediction target |
+|:---:|:---:|:---:|
+| 386,061 records | **191,431 records** | `PINCP > 50000` |
 
-> [!IMPORTANT]
-> Among people above $50,000, the full model missed a larger share of women. The reduced model missed a larger share of men. The gap **more than tripled** and reversed direction.
+`PINCP` measures total personal income, including sources beyond wages. A person reporting exactly $50,000 belongs to the lower group.
 
-| Test-set error | Full model | Without sex and marital status |
-|:---|---:|---:|
-| Missed cases · women | 22.7% | 19.1% |
-| Missed cases · men | 20.6% | 25.8% |
-| **False negative gap** | **2.1 pp** | **6.7 pp** |
-| False alarms · women | 17.7% | 20.4% |
-| False alarms · men | 22.6% | 18.4% |
-| **False positive gap** | **4.9 pp** | **2.0 pp** |
+## 03 · Data cleaning
 
-A **missed case** is someone above the threshold classified at or below it. A **false alarm** is the reverse. Gaps are absolute differences between group rates in percentage points (pp).
-
-The false positive gap narrowed as the false negative gap widened. For teams evaluating income estimates, this is a reason to track both errors after changing features and to check who experiences each one.
-
-[Explore the side-by-side error charts in Colab ↗](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb#scrollTo=XusTkXw_FTE1)
-
-## Income patterns
-
-How does the relationship between marital status and income differ for women and men? I started by comparing married and divorced respondents within each group.
-
-| Share above $50,000 | Married | Divorced | Difference |
-|:---|---:|---:|---:|
-| Women | 48.4% | 49.1% | −0.7 pp |
-| Men | 64.3% | 53.4% | +10.9 pp |
-
-After adjusting for age, weekly hours, education group, and occupation group, the pattern persisted. Separate logistic regressions estimated married-versus-divorced odds ratios of **0.985 for women** and **1.507 for men**.
+I applied the Folktables adult filter and kept people reporting 1–80 usual work hours per week. I mapped the survey codes for sex and marital status to labels and grouped detailed education and occupation codes into broader categories.
 
 <details>
-<summary><strong>How I tested the difference between groups</strong></summary>
+<summary>View the six model inputs</summary>
 
-A pooled logistic regression included an interaction between sex and marital status, with women and divorced respondents as the reference categories. It estimated a common slope for each adjustment variable across groups.
-
-The married-versus-divorced odds ratio was **1.553 times as large for men as for women** (95% confidence interval 1.417–1.703, p < 0.001). This comparison concerns the odds of crossing the income threshold. It cannot establish how marriage affects a person's income.
-
-[Inspect the regression in Colab](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb#scrollTo=648PtNNxEeXf)
+| Survey field | Model input |
+|---|---|
+| `AGEP` | Age in years |
+| `WKHP` | Usual hours worked per week |
+| `SCHL` | Education group |
+| `OCCP` | Occupation group |
+| `SEX` | Sex as recorded in the survey |
+| `MAR` | Marital status |
 
 </details>
 
-## Model scores
+## 04 · Exploring the data
 
-All models used the same **38,287 test records**. Precision, recall, and F1 refer to people above $50,000.
+Among men, **64.3%** of married respondents and **53.4%** of divorced respondents reported income above $50,000. Among women, those shares were much closer at **48.4%** and **49.1%**.
+
+![Income above $50,000 by marital status and sex. The largest gap between women and men appears among married respondents.](assets/income.png)
+
+These percentages compare groups directly. I used logistic regression to see how the pattern changed after accounting for age, weekly hours, education, and occupation.
+
+## 05 · Train/test split and baseline
+
+I split the records into **153,144 for training** and **38,287 for testing**, preserving the share above $50,000 in both sets. I fitted scaling and one-hot encoding on training data only.
+
+The simplest model always predicted income at or below $50,000. It achieved 54.25% accuracy while missing every person above the threshold. That made recall and F1 particularly useful for comparing models.
+
+## 06 · Models and interaction analysis
+
+| Model | Role in the analysis |
+|---|---|
+| Logistic regression | Estimate how each input relates to the odds of crossing the threshold |
+| Separate logistic regressions by sex | Compare marital status associations within each group |
+| Decision tree | Capture nonlinear patterns with a maximum depth of 8 |
+| Random forest | Combine 100 trees with a maximum depth of 12 |
+
+### Does the married-versus-divorced comparison differ by sex?
+
+In the separate models, married men had **1.51 times the odds** of crossing the threshold compared with divorced men. For married women compared with divorced women, the estimate was **0.99**.
+
+A [pooled regression with an interaction term](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb#scrollTo=648PtNNxEeXf) tested the difference directly. The married-versus-divorced odds ratio was **1.553 times as large for men as for women** (95% CI 1.417–1.703, p < 0.001). This measures an association with crossing the threshold. It cannot establish how marriage changes someone's income.
+
+## 07 · Evaluation
+
+All five approaches used the same test records. Precision, recall, and F1 refer to people above $50,000.
 
 | Model | Accuracy | Precision | Recall | F1 |
 |:---|---:|---:|---:|---:|
@@ -76,33 +81,61 @@ All models used the same **38,287 test records**. Precision, recall, and F1 refe
 | Logistic regression | 78.10% | 0.7645 | 0.7533 | 0.7588 |
 | Majority-class baseline | 54.25% | 0.0000 | 0.0000 | 0.0000 |
 
-The baseline classified everyone at or below $50,000, missing every positive case. The random forest had the highest F1. Removing sex and marital status lowered its F1 to **0.7699** and accuracy to **78.94%**.
+The random forest had the highest F1 and recall, so I examined its errors in more detail.
 
-## Reproduce the analysis
+## 08 · Fairness check
 
-1. [Open the GitHub notebook in Colab](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb) and connect to a fresh Python runtime.
-2. Choose **Runtime → Run all**. The first code cell installs Folktables and downloads the California survey data.
-3. Check that the counts in the first grouped income table total **191,431**. The final code cell compares both random forests and plots their error rates.
+A **false negative** means the model missed someone above $50,000. A **false positive** means it placed someone above $50,000 whose income was at or below it.
 
-<details>
-<summary><strong>Data, features, and training settings</strong></summary>
+The model missed 22.7% of women above the threshold and 20.6% of men. Splitting the results by marital status revealed a reversal.
 
-- **Source** — [2021 American Community Survey, one-year public use microdata](https://www.census.gov/programs-surveys/acs/microdata/access.2021.html) via [Folktables](https://github.com/socialfoundations/folktables).
-- **Sample** — California person records filtered with `folktables.adult_filter` and restricted to 1–80 usual weekly work hours.
-- **Target** — `PINCP > 50000`. Total personal income includes more than wages. Exactly $50,000 belongs to the lower category.
-- **Inputs** — Age, weekly hours, education group, occupation group, sex, and marital status. The reduced model keeps the first four.
-- **Split** — Stratified 80/20 split with seed 42. Preprocessing was fitted on the 153,144 training records.
-- **Tree settings** — Maximum depth 8 for the decision tree. Both random forests used 100 trees, maximum depth 12, and seed 42.
-- **Tools** — Python, pandas, NumPy, scikit-learn, statsmodels, Matplotlib, Seaborn, and Folktables.
+| False negative rate | Women | Men |
+|---|---:|---:|
+| Married | 18.2% | 14.2% |
+| Never married | 30.5% | 38.4% |
 
-</details>
+### What changed when I removed sex and marital status?
 
-## Limits and next steps
+I retrained the random forest on the same split with the same settings using only age, weekly hours, education, and occupation. I kept the demographic labels for the audit.
 
-These are unweighted results from one state, one year, and one train/test split. The confidence interval does not incorporate the full survey design. Broad occupation and education groups can hide differences within categories. The study measures income classification errors and cannot establish effects on lending decisions.
+![Removing sex and marital status lowered the female false negative rate to 19.1% and raised the male rate to 25.8%. False positive rates moved in the opposite direction.](assets/errors.png)
 
-I would next remove each feature separately and repeat the audit across years and data splits to see which disparities persist.
+| Test metric | All six inputs | Four inputs |
+|---|---:|---:|
+| Accuracy | 79.28% | 78.94% |
+| F1 | 0.7761 | 0.7699 |
+| Absolute false negative gap | 2.1 pp | **6.7 pp** |
+| Absolute false positive gap | 4.9 pp | **2.0 pp** |
+
+*Gaps are absolute differences between women's and men's error rates in percentage points (pp).* [Explore the comparison in Colab ↗](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb#scrollTo=XusTkXw_FTE1)
+
+## 09 · Limitations
+
+The analysis covers one state, one year, and one train/test split. The estimates are unweighted, and the confidence interval does not account for the full survey design. Broad occupation and education groups can hide differences between jobs. The data describe income, so these findings cannot establish how lenders make decisions.
+
+<a name="key-results"></a>
+
+## 10 · Results
+
+> [!NOTE]
+> **Accuracy barely changed, but who got missed changed substantially.** Removing sex and marital status more than tripled the false negative gap and reversed its direction. Meanwhile, the false positive gap narrowed.
+
+The original marital status pattern also persisted after adjustment. Married and divorced women had similar estimated odds of crossing $50,000, while married men had higher estimated odds than divorced men.
+
+## 11 · Conclusion and recommendations
+
+For teams building income estimation tools, I recommend measuring both kinds of error across groups whenever the inputs change. A single average can hide a widening gap, and an audit by sex alone can miss differences within marital status groups.
+
+I would next remove each feature separately and repeat the comparison across years and train/test splits to see which patterns persist.
 
 ---
 
-**[Esha Himagirish](https://github.com/eshahima)** · [Back to top](#equal-work-unequal-rings)
+### Run the analysis
+
+[Open the notebook in Colab](https://colab.research.google.com/github/eshahima/equal-work-unequal-rings/blob/main/Equal_Work%2C_Unequal_Rings%3F_ESHA_HIMAGIRISH_2026_KWK_ML_x_Finance_Challenge_Final_Project.ipynb), connect to a fresh Python runtime, and choose **Runtime → Run all**. The first code cell installs Folktables and downloads the survey data. The last code cell reproduces the two-model error comparison.
+
+**Tools**　 Python · pandas · NumPy · scikit-learn · statsmodels · Matplotlib · Seaborn
+
+### Recognition
+
+**Esha Himagirish** received a [Certificate of Achievement](assets/certificate.pdf) on December 11, 2026, for completing the Kode With Klossy Machine Learning × Finance Challenge.
